@@ -1,0 +1,38 @@
+===============================================================================
+
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.Speech.V1/latest
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.TextToSpeech.V1/latest/index
+
+enable services + service accounts
+STT
+	Google CLoud dashboard and enable 'Cloud Speech-to-Text API'
+		Enable
+		Credentials
+			+ Create credentials - Service account
+
+		Service account ( [service name]@[project].iam.gserviceaccount.com )
+			Keys
+				Add Key - JSON
+				- SAVE - private key
+
+
+Google.Cloud.Speech.V1.
+===============================================================================
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.Speech.V1/latest
+
+    /*
+     * ... the simplest way of authenticating your API calls is to download a service account JSON file then set the GOOGLE_APPLICATION_CREDENTIALS environment variable
+     * to refer to it.The credentials will automatically be used to authenticate.
+     */
+    /*
+     * Note that the audio data should be mono rather than stereo, and the format needs to be explicitly specified in the request.
+     */
+
+===============================================================================
+Google Authentication
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.TextToSpeech.V1/latest/index
+
+GOOGLE_APPLICATION_CREDENTIALS 
+
+serviceKeyJSONFilepath
+- 

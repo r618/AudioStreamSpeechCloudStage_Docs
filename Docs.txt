@@ -1,0 +1,68 @@
+===============================================================================
+
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.Speech.V1/latest
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.TextToSpeech.V1/latest/index
+
+enable services + service accounts
+STT
+	Google CLoud dashboard and enable 'Cloud Speech-to-Text API'
+		Enable
+		Credentials
+			+ Create credentials - Service account
+
+		Service account ( [service name]@[project].iam.gserviceaccount.com )
+			Keys
+				Add Key - JSON
+				- SAVE - private key
+
+
+===============================================================================
+Google Authentication
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.TextToSpeech.V1/latest/index
+
+
+    /*
+     * ... the simplest way of authenticating your API calls is to download a service account JSON file then set the GOOGLE_APPLICATION_CREDENTIALS environment variable
+     * to refer to it.The credentials will automatically be used to authenticate.
+     */
+    /*
+     * Note that the audio data should be mono rather than stereo, and the format needs to be explicitly specified in the request.
+     */
+
+
+GOOGLE_APPLICATION_CREDENTIALS 
+
+serviceKeyJSONFilepath
+- full filepath including extension of the file containing service account JSON file/key
+e.g. ~/.gcloud/my_service.json
+, path can be relative, e.g. ./StreamingAssets/my_service.json
+
+
+Basic properties:
+	Model
+	Profanity filter
+	Enhanced model
+	Punctuation
+	...
+
+Currently there's no Diarization, Speech adaptation or multiple audio channels available for configuration
+You can call the component/s with your own RecognitionConfig, though.
+
+
+Immediate:
+https://cloud.google.com/speech-to-text/docs/sync-recognize
+Synchronous speech recognition returns the recognized text for short audio (less than 60 seconds).
+
+
+Longrunning:
+https://cloud.google.com/speech-to-text/docs/async-recognize
+
+Asynchronous speech recognition starts a long running audio processing operation.
+Use asynchronous speech recognition to transcribe audio that is longer than 60 seconds.
+For shorter audio, synchronous speech recognition is faster and simpler. The upper limit for asynchronous speech recognition is 480 minutes.
+
+Audio content can be sent directly to Speech-to-Text from a local file for asynchronous processing.
+However, the audio time limit for local files is 60 seconds.
+Attempting to transcribe local audio files that are longer than 60 seconds will result in an error.
+To use asynchronous speech recognition to transcribe audio longer than 60 seconds, you must have your data saved in a Google Cloud Storage bucket.
+

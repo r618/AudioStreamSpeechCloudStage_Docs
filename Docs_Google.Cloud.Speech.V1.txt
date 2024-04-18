@@ -1,0 +1,53 @@
+
+https://cloud.google.com/speech-to-text/docs/languages
+
+===============================================================================
+
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.Speech.V1/latest
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.TextToSpeech.V1/latest/index
+
+enable services + service accounts
+STT
+	Google CLoud dashboard and enable 'Cloud Speech-to-Text API'
+		Enable
+		Credentials
+			+ Create credentials - Service account
+
+		Service account ( [service name]@[project].iam.gserviceaccount.com )
+			Keys
+				Add Key - JSON
+				- SAVE - private key
+
+
+Google.Cloud.Speech.V1.
+===============================================================================
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.Speech.V1/latest
+
+    /*
+     * ... the simplest way of authenticating your API calls is to download a service account JSON file then set the GOOGLE_APPLICATION_CREDENTIALS environment variable
+     * to refer to it.The credentials will automatically be used to authenticate.
+     */
+    /*
+     * Note that the audio data should be mono rather than stereo, and the format needs to be explicitly specified in the request.
+     */
+
+===============================================================================
+Google Authentication
+https://cloud.google.com/dotnet/docs/reference/Google.Cloud.TextToSpeech.V1/latest/index
+
+GOOGLE_APPLICATION_CREDENTIALS 
+
+serviceKeyJSONFilepath
+- 
+
+
+Streaming operation:
+
+
+	longStreaming - will reastart Speech client
+
+Task  Completed  Faulted  error: One or more errors occurred. [Status(StatusCode="OutOfRange", Detail="Exceeded maximum allowed stream duration of 305 seconds.", DebugException="Grpc.Core.Internal.CoreErrorDetailException: {"created":"@1671311665.615000000","description":"Error received from peer ipv4:142.250.180.234:443","file":"..\..\..\src\core\lib\surface\call.cc","file_line":953,"grpc_message":"Exceeded maximum allowed stream duration of 305 seconds.","grpc_status":11}")]
+UnityEngine.Debug:LogErrorFormat (string,object[])
+AudioStreamSpeech.AudioStreamSpeechGCP_STT/<STT>d__1:MoveNext () (at Assets/AudioStreamSpeech/Scripts/AudioStreamSpeechGCP_STT+Streaming.cs:47)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr)
+
