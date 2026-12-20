@@ -1,0 +1,57 @@
+Text-to-Speech V1
+
+Voice discovery, synthesis and Cloud Storage uploads use the same
+credentials. See Authentication in Documentation.txt for setup in the
+Editor and player.
+
+Set text and textType on AudioStreamSpeechGCP_TTS. Call ListVoices() or
+ListVoicesForLocale("en-US") to receive Voice[] through OnTTSListVoices.
+Set voiceName to the voice's Name and languageCode to a matching entry
+in LanguageCodes. The demo uses en-US-Standard-C.
+
+Check voice support for modelName, prompt, pitch, rate and SSML. For SSML,
+supply a complete <speak> document and escape inserted text as shown in
+the Voice styles demo.
+
+Normal
+
+Supply up to 5,000 UTF-8 bytes of text or SSML. Choose Linear16 for PCM WAV
+or Pcm for raw 16-bit audio. When audioSampleRate is zero, WAV uses the
+voice default and raw PCM uses the Unity mixer rate.
+
+OnTTSSynthesis returns the sender name and AudioClip for these formats.
+Other encodings produce a file and a null clip. Read OutputFilename for
+the saved path.
+
+Enable playAfterSynthesis for automatic playback or assign the clip to
+your AudioSource and call Play(). Release clips when you replace them or
+leave the scene.
+
+Enable saveAudioFile to write to the AudioStream download cache, or
+useSavedAudio to save and reuse identical requests. The full request
+determines the path, and FromCache indicates a cache hit. Usage totals
+count text or SSML bytes from successful requests, excluding cache hits
+and voice prompts.
+
+Narration and Long
+
+Both modes split plain text at sentence or word boundaries, preserve
+surrogate pairs and join the results into one WAV. Use a voice that
+supports mono PCM at 24 kHz or your chosen rate. Each section uses a
+separate synthesis request, so the voice may vary slightly.
+
+Narration (Local WAV) supports playback and caching. For large files,
+disable playback to avoid loading the entire WAV into an AudioClip.
+
+Long (Cloud WAV) saves the WAV locally and uploads it without playback.
+Set gcBucketUri to a new object such as gs://bucket/folder/story.wav
+and grant storage.objects.create. The upload uses ifGenerationMatch=0
+to prevent overwrites.
+
+OnLongAudioSaved returns the cloud URI, while OutputFilename retains the
+local path even if the upload fails. Neither mode calls synthesizeLongAudio.
+
+https://docs.cloud.google.com/dotnet/docs/reference/Google.Cloud.TextToSpeech.V1/latest
+https://docs.cloud.google.com/text-to-speech/docs/ssml
+https://docs.cloud.google.com/text-to-speech/docs/create-audio-text-long-audio-synthesis
+https://docs.cloud.google.com/storage/docs/json_api/v1/objects/insert

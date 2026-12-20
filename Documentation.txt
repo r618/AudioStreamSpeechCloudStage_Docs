@@ -1,0 +1,131 @@
+AudioStreamSpeechGCP   |   Setup and platform notes
+
+This asset targets Unity 6000.3 and .NET Standard 2.1. Google does not
+officially support Unity for its .NET clients. The bundled HTTP/2 transport
+supports bidirectional gRPC calls such as StreamingRecognize.
+
+https://www.nuget.org/packages/Google.Cloud.Speech.V2/1.8.0
+https://www.nuget.org/packages/Google.Cloud.TextToSpeech.V1/3.18.0
+https://docs.cloud.google.com/dotnet/docs/reference/help/platforms
+https://docs.cloud.google.com/dotnet/docs/reference/help/transports
+https://github.com/Cysharp/YetAnotherHttpHandler/tree/1.11.7
+
+Import
+
+Keep the sources, assembly definition and native plug-ins together in
+ThirdParty/YetAnotherHttpHandler (1.11.7). Avoid duplicate packages.
+Plugins includes Grpc.Net.Client, Google clients, Protobuf and their
+dependencies. Do not import grpc_csharp_ext or a second Grpc.Core.
+
+Authentication
+
+Enable billing and the required APIs. For Speech-to-Text (STT) V2, set
+projectId or GOOGLE_CLOUD_PROJECT. This project selects the recognizer.
+The components do not infer it from the credential file. Enable
+sendQuotaProject to send the same ID for quota and billing if the caller
+has serviceusage.services.use on that project. This can be necessary for
+local user credentials. The wrapper only sends this header when enabled.
+
+The Editor and player use the same order. The first configured source wins.
+If that source fails, fix or clear it before trying a different identity.
+
+1. SetAuthorizationToken(rawAccessToken) or the demo OAuth field. Omit
+   the Bearer prefix. API keys and ID tokens are invalid here.
+2. GOOGLE_OAUTH_ACCESS_TOKEN. This is a raw token read by the wrapper.
+3. serviceKeyJSONFilepath or the demo JSON path. Use a readable local
+   service account key file on a trusted host. Enter the file path only.
+4. Google Application Default Credentials (ADC). Leave the token and
+   file fields blank and unset GOOGLE_OAUTH_ACCESS_TOKEN. Google checks
+   GOOGLE_APPLICATION_CREDENTIALS for a credential file path, then the
+   local credentials from gcloud auth application-default login, then
+   the attached service account on a supported Google Cloud host.
+
+Set environment variables before launching the player or Unity Hub and
+the Editor. For example, start a trusted Windows player from PowerShell
+in the same session after setting these variables.
+
+    $env:GOOGLE_APPLICATION_CREDENTIALS = 'C:\Keys\speech.json'
+    $env:GOOGLE_CLOUD_PROJECT = 'your-project-id'
+
+Restart the process after changing ADC settings. Google can cache the
+selected identity. Google manages token refresh for service accounts and
+refreshable ADC sources. For raw tokens, call SetAuthorizationToken on
+each component before expiry. Subsequent requests, stream renewals and
+polls use the new token. An open stream keeps its original token. Stop
+active operations before clearing credentials.
+
+The launcher keeps session fields in memory across scenes. Voice Echo,
+Telephone and other demos that listen and speak use the same settings for
+STT and Text-to-Speech (TTS) V1. Grant the identity access to both APIs.
+Select Clear session fields to reset the demo inputs and quota toggle.
+Environment settings and ADC remain available for the next request.
+
+Keep private keys outside Assets, StreamingAssets, source control and
+player packages. Use only trusted credential files. For public apps,
+keep service credentials on a server and use a proxy. The cache may
+contain private audio. Reset totals clears only local counters.
+Check Google Cloud billing reports for actual costs.
+
+https://docs.cloud.google.com/docs/authentication/application-default-credentials
+https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys
+
+Components and events
+
+Use the STT and TTS prefabs. Register each listener once in the Inspector
+or add it in OnEnable and remove it in OnDisable. Disable autoStart if
+credentials or settings arrive after Awake.
+
+StartSpeech() returns true on acceptance. OnStarted confirms the start,
+OnError reports failures and OnStopped signals completion or cancellation.
+Results and UnityEvents run on the Unity thread. After StopSpeech(), wait
+for busy to clear before restarting. A batch job can continue on the server
+after local polling stops.
+
+Android
+
+Install Android Build Support, SDK, NDK and OpenJDK for your Unity version.
+This project uses IL2CPP, API 25 or later and ARM64, ARMv7 or x86_64.
+Prefer ARM64. The transport has no 32-bit x86 library.
+
+Set Internet Access to Require and merge INTERNET and RECORD_AUDIO into
+the manifest, keeping your GameActivity entry point if applicable. Check
+Permission.Microphone before capture and call Permission.RequestUserPermission
+if needed. In the demo, select Allow microphone to request access or use
+the buttons to play offline.
+
+Check grants with adb shell dumpsys package <application-id>. Verify the
+merged manifest and native .so files for each ABI in the final package.
+ARM64 and x86_64 use 16 KB ELF segment alignment, while ARMv7 uses 4 KB.
+
+Windows, Linux and macOS
+
+Use Windows x64, Linux x64 or macOS universal. Allow HTTPS to Google and
+grant microphone access in the OS. On macOS, set Microphone Usage Description
+and enable network and audio input entitlements as needed. Check that the
+player loads the native library for its OS and CPU.
+
+iOS
+
+Select ARM64, set Microphone Usage Description and request access before
+capture. Check the native archive in the Xcode export. The transport also
+includes simulator libraries.
+
+Transport limits
+
+Check Unity support before using the Windows ARM64 or UWP ARM64 binaries.
+The publisher lists Linux x64, Android ARMv7 and Android x64 as unconfirmed.
+This integration excludes WebGL and Linux ARM64. The transport uses its
+own trust roots and has no HTTP proxy support.
+
+Manual checks
+
+Play both button games offline, then test voice discovery, a short phrase,
+cached playback, Voice Echo and Telephone. Test Stop during startup and
+playback, denied microphone access, microphone restart, batch results and
+continuous recognition for over five minutes. Repeat on a stripped IL2CPP
+player.
+
+Service guides
+
+Documentation_Google.Cloud.Speech.V2.txt
+Documentation_Google.Cloud.TextToSpeech.V1.txt

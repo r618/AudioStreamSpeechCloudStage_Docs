@@ -1,0 +1,65 @@
+Speech-to-Text V2
+
+Set projectId on AudioStreamSpeechGCP_STT or set GOOGLE_CLOUD_PROJECT
+before launch. See Authentication in Documentation.txt for Editor and
+player credentials. The default location (global) and recognizerId (_)
+select the implicit recognizer.
+
+    projects/demo-project/locations/global/recognizers/_
+
+Regional requests use LOCATION-speech.googleapis.com. Check model support
+for your region, language, punctuation, word timing and interim results.
+Leave model blank to use short for Short requests and single utterances,
+or long for batch and dictation. Use ConfigureRecognition to adjust
+RecognitionConfig without changing the input encoding.
+
+Short
+
+Set speechSource to Uri and enter a local path, file URI, HTTPS URL or
+gs:// object in Uri. Keep recordings within 60 seconds and 10 MB.
+Use Unspecified for automatic decoding or set audioEncoding,
+audioSampleRate and audioChannels for raw input.
+
+In OnSpeechRecognition, check Alternatives.Count before reading
+Alternatives[0].Transcript.
+
+Batch
+
+Set speechSource to Uri, enter one gs:// object per job in Uri and grant
+the Speech service agent read access. Polling stops on completion or
+local cancellation.
+
+Leave transcriptOutput blank for inline results in
+OnSpeechLongrunningRecognition, or set it to a writable gs://bucket/folder/
+prefix and read the JSON transcript URI from OnTranscriptSaved.
+
+Streaming
+
+For RecordingInputDevice, keep the prefab's microphone, AudioSource and
+capture buffer connected, with the microphone before the monitoring filter.
+Set monitoringVolume to zero to prevent feedback. The five-second ring
+buffer holds signed mono PCM at the Unity mixer rate.
+
+Request access before setting recordDeviceId to an index in
+Microphone.devices. OnRecordingStarted signals active input.
+
+For Uri, the component loads a local or HTTPS 16-bit PCM WAV or raw
+LINEAR16 file into memory and streams it in real time.
+
+The first request specifies the recognizer and configuration, followed by
+audio packets under 15 KB. OnStreamingSpeechRecognitionInterim reports
+provisional text, while OnStreamingSpeechRecognition delivers final results.
+
+Enable singleUtterance to close input when speech ends or a final result
+arrives. Call FinishUtterance() to receive remaining results or StopSpeech()
+to cancel.
+
+With restartOnTimeLimit enabled, continuous microphone streams renew
+after 285 seconds, which can split a phrase. Usage totals include whole
+billed seconds when the server returns duration metadata.
+
+https://docs.cloud.google.com/dotnet/docs/reference/Google.Cloud.Speech.V2/latest
+https://docs.cloud.google.com/speech-to-text/docs/recognizers
+https://docs.cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages
+https://docs.cloud.google.com/speech-to-text/docs/quotas
+https://docs.cloud.google.com/speech-to-text/docs/batch-recognize
