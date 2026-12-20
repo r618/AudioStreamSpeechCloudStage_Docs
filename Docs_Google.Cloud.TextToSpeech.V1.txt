@@ -1,38 +1,50 @@
-===============================================================================
+Text-to-Speech V1
 
-https://cloud.google.com/dotnet/docs/reference/Google.Cloud.Speech.V1/latest
-https://cloud.google.com/dotnet/docs/reference/Google.Cloud.TextToSpeech.V1/latest/index
+Use AudioStreamSpeechGCP_TTS and Google.Cloud.TextToSpeech.V1. Set text,
+textType, languageCode and voiceName. ListVoicesForLocale("en-US") or
+ListVoices() retrieves Voice[] through OnTTSListVoices. Use Name and a
+matching LanguageCodes entry. The sample uses en-US-Standard-C.
+Use modelName and prompt only for voices that support them. Voice styles
+demonstrates local pitch and rate presets with escaped SSML. Voice support
+for SSML and prosody varies. Supply complete <speak> documents for SSML.
 
-enable services + service accounts
-STT
-	Google CLoud dashboard and enable 'Cloud Speech-to-Text API'
-		Enable
-		Credentials
-			+ Create credentials - Service account
+Normal
+    The standard request accepts up to 5,000 UTF-8 bytes of input. Choose
+    Linear16 for PCM WAV, or Pcm for raw 16-bit audio with an explicit rate.
+    A rate of zero uses the voice default for WAV and the mixer rate for
+    raw PCM. The clip decoder reads RIFF chunks and the actual sample rate.
+    Other encodings are saved to disk without a Unity clip.
 
-		Service account ( [service name]@[project].iam.gserviceaccount.com )
-			Keys
-				Add Key - JSON
-				- SAVE - private key
+    OnTTSSynthesis receives the name and AudioClip. A file-only result
+    has a null clip. Read OutputFilename for the saved file. If
+    playAfterSynthesis is enabled the component plays a compatible clip
+    once. Otherwise set the clip on your own AudioSource and call Play.
+    Release generated clips when you finish using them. The demos release
+    their previous clip on replacement and the last clip at scene exit.
 
+    saveAudioFile writes the result in the AudioStream download cache.
+    useSavedAudio writes and reuses a matching result. The cache key uses
+    the complete synthesis request. FromCache identifies a hit. Identical
+    requests use the same path. Counted bytes cover successful text or
+    SSML requests, excluding cache hits and optional voice direction.
 
-Google.Cloud.Speech.V1.
-===============================================================================
-https://cloud.google.com/dotnet/docs/reference/Google.Cloud.Speech.V1/latest
+Narration and Long
+    Narration (Local WAV) joins plain text into one WAV. Long (Cloud WAV)
+    also uploads it to gcBucketUri, such as gs://bucket/folder/story.wav.
+    Grant storage.objects.create. The upload uses ifGenerationMatch=0
+    and cannot replace an existing object. OnLongAudioSaved reports the
+    cloud URI. OutputFilename remains the local file. Upload failure leaves
+    the local WAV available. Cloud WAV does not start playback.
 
-    /*
-     * ... the simplest way of authenticating your API calls is to download a service account JSON file then set the GOOGLE_APPLICATION_CREDENTIALS environment variable
-     * to refer to it.The credentials will automatically be used to authenticate.
-     */
-    /*
-     * Note that the audio data should be mono rather than stereo, and the format needs to be explicitly specified in the request.
-     */
+    Both modes split plain text on sentence or word boundaries, respecting
+    the byte limit and surrogate pairs. They request mono PCM at 24 kHz
+    unless another rate is set. Use a voice supporting PCM. Each section
+    is a separate request and can sound slightly different. Local WAV can
+    play or reuse cached audio. Disable playback for very large files to
+    avoid loading the entire WAV into a Unity clip. This implementation
+    does not call the deprecated synthesizeLongAudio method.
 
-===============================================================================
-Google Authentication
-https://cloud.google.com/dotnet/docs/reference/Google.Cloud.TextToSpeech.V1/latest/index
-
-GOOGLE_APPLICATION_CREDENTIALS 
-
-serviceKeyJSONFilepath
-- 
+https://docs.cloud.google.com/dotnet/docs/reference/Google.Cloud.TextToSpeech.V1/latest
+https://docs.cloud.google.com/text-to-speech/docs/ssml
+https://docs.cloud.google.com/text-to-speech/docs/create-audio-text-long-audio-synthesis
+https://docs.cloud.google.com/storage/docs/json_api/v1/objects/insert
