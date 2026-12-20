@@ -1,6 +1,6 @@
 Speech-to-Text V2
 
-Set projectId on AudioStreamSpeechGCP_STT or set GOOGLE_CLOUD_PROJECT
+Set projectId on AudioStreamSpeechCloudStage_STT or set GOOGLE_CLOUD_PROJECT
 before launch. For credentials, see Authentication in Documentation.txt.
 Use the default location (global) and recognizerId (_) for the implicit
 recognizer.

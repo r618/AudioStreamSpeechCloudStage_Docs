@@ -7,4 +7,4 @@ v 1.0
 - OAuth tokens, service account JSON files and Application Default Credentials in the Editor and player.
 - Unity 6 prefabs for speech recognition and synthesis.
 - Eight demo scenes including a launcher, three voice games and four speech tools.
-- Included `audiostream-speech-gcp` AI skill for Unity integration and troubleshooting.
+- Included `audiostream-speech-cloudstage` AI skill for Unity integration and troubleshooting.

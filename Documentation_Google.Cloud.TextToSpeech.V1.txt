@@ -5,7 +5,7 @@ For setup, see Authentication in Documentation.txt.
 
 Call ListVoices() or ListVoicesForLocale("en-US") to receive Voice[]
 through OnTTSListVoices. For synthesis, set text and textType on
-AudioStreamSpeechGCP_TTS, then set voiceName to the voice's Name and
+AudioStreamSpeechCloudStage_TTS, then set voiceName to the voice's Name and
 languageCode to an entry in LanguageCodes. The demo uses en-US-Standard-C.
 
 Check voice support for modelName, prompt, pitch, rate and SSML. For SSML,
