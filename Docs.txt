@@ -46,6 +46,12 @@ Enable billing and the APIs on the project used for speech. The recognition
 project comes from projectId or GOOGLE_CLOUD_PROJECT. Use sendQuotaProject
 only if the identity has serviceusage.services.use on that project.
 
+In Play Mode, the launcher applies the same service account to both
+components.
+For demos that use both services, such as Voice Echo and Telephone, grant
+that account permission to use both Speech-to-Text (STT) V2 and
+Text-to-Speech (TTS) V1. Enter the JSON file path once in the launcher.
+
 Authentication is per component, in this order.
 
 1. SetAuthorizationToken(rawAccessToken). Use a Google OAuth access token
