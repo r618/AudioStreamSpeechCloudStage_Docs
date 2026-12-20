@@ -1,13 +1,12 @@
 Text-to-Speech V1
 
-Voice discovery, synthesis and Cloud Storage uploads use the same
-credentials. See Authentication in Documentation.txt for setup in the
-Editor and player.
+Voice discovery, synthesis and Cloud Storage uploads share credentials.
+For setup, see Authentication in Documentation.txt.
 
-Set text and textType on AudioStreamSpeechGCP_TTS. Call ListVoices() or
-ListVoicesForLocale("en-US") to receive Voice[] through OnTTSListVoices.
-Set voiceName to the voice's Name and languageCode to a matching entry
-in LanguageCodes. The demo uses en-US-Standard-C.
+Call ListVoices() or ListVoicesForLocale("en-US") to receive Voice[]
+through OnTTSListVoices. For synthesis, set text and textType on
+AudioStreamSpeechGCP_TTS, then set voiceName to the voice's Name and
+languageCode to an entry in LanguageCodes. The demo uses en-US-Standard-C.
 
 Check voice support for modelName, prompt, pitch, rate and SSML. For SSML,
 supply a complete <speak> document and escape inserted text as shown in
@@ -19,13 +18,11 @@ Supply up to 5,000 UTF-8 bytes of text or SSML. Choose Linear16 for PCM WAV
 or Pcm for raw 16-bit audio. When audioSampleRate is zero, WAV uses the
 voice default and raw PCM uses the Unity mixer rate.
 
-OnTTSSynthesis returns the sender name and AudioClip for these formats.
-Other encodings produce a file and a null clip. Read OutputFilename for
-the saved path.
+For Linear16 and Pcm, OnTTSSynthesis returns the sender name and AudioClip.
+Other encodings return a null clip and save the file at OutputFilename.
 
-Enable playAfterSynthesis for automatic playback or assign the clip to
-your AudioSource and call Play(). Release clips when you replace them or
-leave the scene.
+Enable playAfterSynthesis or assign the clip to your AudioSource and call
+Play(). Release clips when you replace them or leave the scene.
 
 Enable saveAudioFile to write to the AudioStream download cache, or
 useSavedAudio to save and reuse identical requests. The full request

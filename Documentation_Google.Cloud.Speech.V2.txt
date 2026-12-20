@@ -1,9 +1,9 @@
 Speech-to-Text V2
 
 Set projectId on AudioStreamSpeechGCP_STT or set GOOGLE_CLOUD_PROJECT
-before launch. See Authentication in Documentation.txt for Editor and
-player credentials. The default location (global) and recognizerId (_)
-select the implicit recognizer.
+before launch. For credentials, see Authentication in Documentation.txt.
+Use the default location (global) and recognizerId (_) for the implicit
+recognizer.
 
     projects/demo-project/locations/global/recognizers/_
 
@@ -16,12 +16,12 @@ RecognitionConfig without changing the input encoding.
 Short
 
 Set speechSource to Uri and enter a local path, file URI, HTTPS URL or
-gs:// object in Uri. Keep recordings within 60 seconds and 10 MB.
-Use Unspecified for automatic decoding or set audioEncoding,
-audioSampleRate and audioChannels for raw input.
+gs:// object in Uri. Relative paths such as sample.wav start in the
+process's working directory. Limit recordings to 60 seconds and 10 MB.
 
-In OnSpeechRecognition, check Alternatives.Count before reading
-Alternatives[0].Transcript.
+Use Unspecified for automatic decoding or set audioEncoding,
+audioSampleRate and audioChannels for raw input. In OnSpeechRecognition,
+check Alternatives.Count before reading Alternatives[0].Transcript.
 
 Batch
 

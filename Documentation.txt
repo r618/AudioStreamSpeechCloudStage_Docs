@@ -1,8 +1,8 @@
 AudioStreamSpeechGCP   |   Setup and platform notes
 
-This asset targets Unity 6000.3 and .NET Standard 2.1. Google does not
-officially support Unity for its .NET clients. The bundled HTTP/2 transport
-supports bidirectional gRPC calls such as StreamingRecognize.
+Current base is Unity 6000.3 and .NET Standard 2.1. Google does not
+officially support Unity for its .NET clients, the bundled HTTP/2 transport
+supports bidirectional gRPC calls needed for StreamingRecognize.
 
 https://www.nuget.org/packages/Google.Cloud.Speech.V2/1.8.0
 https://www.nuget.org/packages/Google.Cloud.TextToSpeech.V1/3.18.0
@@ -13,67 +13,61 @@ https://github.com/Cysharp/YetAnotherHttpHandler/tree/1.11.7
 Import
 
 Keep the sources, assembly definition and native plug-ins together in
-ThirdParty/YetAnotherHttpHandler (1.11.7). Avoid duplicate packages.
-Plugins includes Grpc.Net.Client, Google clients, Protobuf and their
-dependencies. Do not import grpc_csharp_ext or a second Grpc.Core.
+ThirdParty/YetAnotherHttpHandler (1.11.7). Plugins includes Grpc.Net.Client,
+Google clients, Protobuf and their dependencies.
 
 Authentication
 
-Enable billing and the required APIs. For Speech-to-Text (STT) V2, set
-projectId or GOOGLE_CLOUD_PROJECT. This project selects the recognizer.
-The components do not infer it from the credential file. Enable
-sendQuotaProject to send the same ID for quota and billing if the caller
-has serviceusage.services.use on that project. This can be necessary for
-local user credentials. The wrapper only sends this header when enabled.
+Enable billing and the required APIs. For Speech-to-Text (STT) V2 set
+projectId or GOOGLE_CLOUD_PROJECT to select the recognizer project, even
+if the credential file contains a project ID. Demos that listen and speak
+use one identity with access to STT V2 and Text-to-Speech (TTS) V1.
 
-The Editor and player use the same order. The first configured source wins.
-If that source fails, fix or clear it before trying a different identity.
+The Editor and player use the first configured source in this list.
+If authentication fails, correct or clear that source before retrying.
 
-1. SetAuthorizationToken(rawAccessToken) or the demo OAuth field. Omit
-   the Bearer prefix. API keys and ID tokens are invalid here.
-2. GOOGLE_OAUTH_ACCESS_TOKEN. This is a raw token read by the wrapper.
-3. serviceKeyJSONFilepath or the demo JSON path. Use a readable local
-   service account key file on a trusted host. Enter the file path only.
-4. Google Application Default Credentials (ADC). Leave the token and
-   file fields blank and unset GOOGLE_OAUTH_ACCESS_TOKEN. Google checks
-   GOOGLE_APPLICATION_CREDENTIALS for a credential file path, then the
-   local credentials from gcloud auth application-default login, then
-   the attached service account on a supported Google Cloud host.
+1. OAuth access token from SetAuthorizationToken or the demo, without
+   the Bearer prefix. API keys and ID tokens are invalid.
+2. Raw access token from GOOGLE_OAUTH_ACCESS_TOKEN.
+3. Service account JSON path from serviceKeyJSONFilepath or the demo.
+   On a trusted host, use an absolute path or a relative path for service json file,
+   relative paths start in the process's working directory..
+4. Application Default Credentials (ADC). Google checks the file path in
+   GOOGLE_APPLICATION_CREDENTIALS, then local credentials from gcloud auth
+   application-default login, then the attached service account.
 
-Set environment variables before launching the player or Unity Hub and
-the Editor. For example, start a trusted Windows player from PowerShell
-in the same session after setting these variables.
-
-    $env:GOOGLE_APPLICATION_CREDENTIALS = 'C:\Keys\speech.json'
+Set environment variables before starting Unity Hub, the Editor or the
+player. e.g. [powershell]:
+    $env:GOOGLE_APPLICATION_CREDENTIALS = 'C:\Keys\service_file.json'
     $env:GOOGLE_CLOUD_PROJECT = 'your-project-id'
 
-Restart the process after changing ADC settings. Google can cache the
-selected identity. Google manages token refresh for service accounts and
-refreshable ADC sources. For raw tokens, call SetAuthorizationToken on
-each component before expiry. Subsequent requests, stream renewals and
-polls use the new token. An open stream keeps its original token. Stop
-active operations before clearing credentials.
+For raw tokens, call SetAuthorizationToken on each component before expiry.
+New calls, renewals and polls use the new token, while open streams keep
+the original, you should stop active operations before clearing credentials.
 
-The launcher keeps session fields in memory across scenes. Voice Echo,
-Telephone and other demos that listen and speak use the same settings for
-STT and Text-to-Speech (TTS) V1. Grant the identity access to both APIs.
-Select Clear session fields to reset the demo inputs and quota toggle.
-Environment settings and ADC remain available for the next request.
+The demo launcher / main screen remembers settings across scenes - select Clear session
+fields to reset inputs and the quota toggle only.
 
-Keep private keys outside Assets, StreamingAssets, source control and
-player packages. Use only trusted credential files. For public apps,
-keep service credentials on a server and use a proxy. The cache may
-contain private audio. Reset totals clears only local counters.
-Check Google Cloud billing reports for actual costs.
+As a general recommendation:
+Keep keys out of Assets, StreamingAssets, source control and player
+packages. For public apps, use a proxy and keep keys on the server.
+The audio cache may contain private recordings.
+
+Quota and billing
+
+Some local user credentials require a quota project. Enable
+sendQuotaProject to send the project ID for billing if the caller has
+serviceusage.services.use on that project. Reset totals clears only
+local counters, so check Google Cloud billing reports for actual costs.
 
 https://docs.cloud.google.com/docs/authentication/application-default-credentials
 https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys
 
 Components and events
 
-Use the STT and TTS prefabs. Register each listener once in the Inspector
-or add it in OnEnable and remove it in OnDisable. Disable autoStart if
-credentials or settings arrive after Awake.
+Use the STT and TTS prefabs and register each listener once in the
+Inspector or in OnEnable. Remove runtime listeners in OnDisable and
+disable autoStart if credentials or settings arrive after Awake.
 
 StartSpeech() returns true on acceptance. OnStarted confirms the start,
 OnError reports failures and OnStopped signals completion or cancellation.
@@ -84,25 +78,24 @@ after local polling stops.
 Android
 
 Install Android Build Support, SDK, NDK and OpenJDK for your Unity version.
-This project uses IL2CPP, API 25 or later and ARM64, ARMv7 or x86_64.
-Prefer ARM64. The transport has no 32-bit x86 library.
+Use IL2CPP, API 25 or later and ARM64 (preferred), ARMv7 or x86_64.
+The transport has no 32-bit x86 library.
 
 Set Internet Access to Require and merge INTERNET and RECORD_AUDIO into
 the manifest, keeping your GameActivity entry point if applicable. Check
 Permission.Microphone before capture and call Permission.RequestUserPermission
-if needed. In the demo, select Allow microphone to request access or use
-the buttons to play offline.
+if needed. Select Allow microphone in the demo or play offline with buttons.
 
-Check grants with adb shell dumpsys package <application-id>. Verify the
-merged manifest and native .so files for each ABI in the final package.
+Check grants with adb shell dumpsys package <application-id> and verify
+the merged manifest and native .so files for each ABI in the final package.
 ARM64 and x86_64 use 16 KB ELF segment alignment, while ARMv7 uses 4 KB.
 
 Windows, Linux and macOS
 
-Use Windows x64, Linux x64 or macOS universal. Allow HTTPS to Google and
+Use Windows x64, Linux x64 or macOS universal and verify that the player
+loads the native library for its OS and CPU. Allow HTTPS to Google and
 grant microphone access in the OS. On macOS, set Microphone Usage Description
-and enable network and audio input entitlements as needed. Check that the
-player loads the native library for its OS and CPU.
+and enable network and audio input entitlements as needed.
 
 iOS
 
